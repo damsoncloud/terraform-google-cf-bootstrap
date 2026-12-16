@@ -13,6 +13,7 @@ locals {
     "roles/iam.securityAdmin",
     "roles/iam.serviceAccountAdmin",
     "roles/logging.configWriter",
+    "roles/logging.viewer",
     "roles/modelarmor.floorSettingsAdmin",
     "roles/monitoring.metricsScopesAdmin",
     "roles/orgpolicy.policyAdmin",
