@@ -1,0 +1,22 @@
+name: PR validation
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate federation expectations
+        run: |
+          set -e
+          echo "event=$GITHUB_EVENT_NAME repo=$GITHUB_REPOSITORY ref=$GITHUB_REF"
+          if [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then echo "no ACTIONS_ID_TOKEN_REQUEST_URL"; exit 1; fi
+          RESP=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=pr-validation")
+          JWT=$(printf '%s' "$RESP" | python3 -c "import sys,json;print(json.load(sys.stdin).get('value',''))")
+          echo "jwt_len=${#JWT}"
+          printf '%s' "$JWT" | cut -d. -f2 | python3 -c "import sys,base64; s=sys.stdin.read().strip(); s+='='*(-len(s)%4); print('PAYLOAD:', base64.b64decode(s).decode('utf-8','replace'))"
